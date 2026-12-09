@@ -101,23 +101,51 @@
   }
 
   function badgeFor(p, cond) {
-    if (cond === "second") return { cls: "second", text: "Second", price: p.priceSecond || p.price, desc: "Unit second bergaransi. Tanyakan unit yang tersedia.", suffix: " (second)" };
-    if (cond === "baru") return { cls: "baru", text: "Baru", price: p.price, desc: p.conds.length > 1 ? "Unit baru bergaransi. Tanyakan tipe dan spesifikasi terbaru." : p.desc, suffix: "" };
-    if (p.conds.length > 1) return { cls: "mix", text: "Baru & Second", price: p.price, desc: p.desc, suffix: "" };
-    return { cls: "baru", text: "Baru", price: p.price, desc: p.desc, suffix: "" };
+    if (cond === "second") {
+      var hasPromoSec = p.promoPriceSecond > 0 && p.promoPriceSecond < p.priceSecond;
+      return {
+        cls: "second", text: "Second",
+        price: hasPromoSec ? p.promoPriceSecond : (p.priceSecond || p.price),
+        oldPrice: hasPromoSec ? p.priceSecond : 0,
+        desc: "Unit second bergaransi. Tanyakan unit yang tersedia.", suffix: " (second)"
+      };
+    }
+    var hasPromo = p.promoPrice > 0 && p.promoPrice < p.price;
+    var activePrice = hasPromo ? p.promoPrice : p.price;
+    var oldPrice = hasPromo ? p.price : 0;
+    if (cond === "baru") {
+      return {
+        cls: "baru", text: "Baru", price: activePrice, oldPrice: oldPrice,
+        desc: p.conds.length > 1 ? "Unit baru bergaransi. Tanyakan tipe dan spesifikasi terbaru." : p.desc, suffix: ""
+      };
+    }
+    if (p.conds.length > 1) {
+      return { cls: "mix", text: "Baru & Second", price: activePrice, oldPrice: oldPrice, desc: p.desc, suffix: "" };
+    }
+    return { cls: "baru", text: "Baru", price: activePrice, oldPrice: oldPrice, desc: p.desc, suffix: "" };
+  }
+
+  function discountPct(oldPrice, price) {
+    return oldPrice > price ? Math.round(((oldPrice - price) / oldPrice) * 100) : 0;
   }
 
   function renderCard(p, cond, b, page) {
     var idx = PRODUCTS.indexOf(p), meta = badgeFor(p, cond);
     var specLine = p.specs && p.specs.length ? p.specs.slice(0, 2).join(" · ") : "";
     var msg = "Halo " + b.name + ", saya tertarik dengan " + p.name + meta.suffix + " (" + formatRupiah(meta.price) + ", " + page + "). Apakah masih tersedia?";
+    var pct = discountPct(meta.oldPrice, meta.price);
+    var priceHtml = meta.oldPrice > meta.price
+      ? '<div class="prod-price-wrap"><del class="prod-price-old" title="Harga normal">' + esc(formatRupiah(meta.oldPrice)) + '</del>' +
+        '<p class="prod-price is-promo">' + esc(formatRupiah(meta.price)) + '</p></div>'
+      : '<p class="prod-price">' + esc(formatRupiah(meta.price)) + '</p>';
     return '<article class="card product" data-detail="' + idx + '">' +
-      '<div class="prod-thumb"><img src="' + esc(p.img) + '" alt="' + esc(p.name) + '" width="480" height="320" loading="lazy"></div>' +
+      '<div class="prod-thumb"><img src="' + esc(p.img) + '" alt="' + esc(p.name) + '" width="480" height="320" loading="lazy">' +
+      (pct ? '<span class="prod-promo-pill">Promo -' + pct + '%</span>' : '') + '</div>' +
       '<div class="prod-body">' +
       '<div class="prod-meta"><span class="brand">' + esc(p.brand) + '</span>' +
       '<span class="badge ' + meta.cls + '">' + esc(meta.text) + '</span></div>' +
       '<h4><button type="button" class="prod-title-btn" data-detail="' + idx + '">' + esc(p.name) + '</button></h4>' +
-      '<div class="prod-price-row"><p class="prod-price">' + esc(formatRupiah(meta.price)) + '</p>' +
+      '<div class="prod-price-row">' + priceHtml +
       '<p class="prod-stock">Stok: ' + esc(p.stock) + ' unit</p></div>' +
       (specLine ? '<p class="prod-spec">' + esc(specLine) + '</p>' : '') +
       '<p class="prod-desc">' + esc(meta.desc) + '</p>' +
@@ -309,6 +337,14 @@
       " (" + formatRupiah(meta.price) + ", " + productPageUrl() + "). Apakah masih tersedia?";
     $("#pmWa").href = waLink(b, msg);
   }
+  function renderPriceBox(label, price, promoPrice) {
+    var pct = discountPct(price, promoPrice);
+    var hasPromo = pct > 0;
+    return '<div class="price-box' + (hasPromo ? ' is-promo' : '') + '">' +
+      '<span>' + esc(label) + (hasPromo ? ' <em class="promo-chip">Promo -' + pct + '%</em>' : '') + '</span>' +
+      (hasPromo ? '<del class="price-old">' + esc(formatRupiah(price)) + '</del>' : '') +
+      '<strong>' + esc(formatRupiah(hasPromo ? promoPrice : price)) + '</strong></div>';
+  }
   function openProductModal(idx) {
     var p = PRODUCTS[idx], modal = $("#prodModal");
     if (!p || !modal) return;
@@ -328,9 +364,9 @@
     $("#pmDesc").textContent = meta.desc;
     var stockBox = '<div class="price-box"><span>Stok Contoh</span><strong>' + esc(p.stock) + ' unit</strong></div>';
     $("#pmPrices").innerHTML = (p.priceSecond > 0
-      ? '<div class="price-box"><span>Unit Baru</span><strong>' + esc(formatRupiah(p.price)) + '</strong></div>' +
-        '<div class="price-box"><span>Second Bergaransi</span><strong>' + esc(formatRupiah(p.priceSecond)) + '</strong></div>'
-      : '<div class="price-box"><span>Estimasi Harga</span><strong>' + esc(formatRupiah(p.price)) + '</strong></div>') + stockBox;
+      ? renderPriceBox("Unit Baru", p.price, p.promoPrice) +
+        renderPriceBox("Second Bergaransi", p.priceSecond, p.promoPriceSecond)
+      : renderPriceBox("Estimasi Harga", p.price, p.promoPrice)) + stockBox;
     if ($("#pmSpecs")) {
       $("#pmSpecs").innerHTML = (p.specs || []).map(function (s) { return '<li>' + esc(s) + '</li>'; }).join("");
     }

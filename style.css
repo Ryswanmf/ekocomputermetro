@@ -87,16 +87,20 @@ textarea{resize:vertical}
 .card{background:#fff;border:1px solid var(--border);border-radius:var(--r-md);padding:12px;box-shadow:var(--sh-sm)}
 .product{padding:0;overflow:hidden;display:flex;flex-direction:column;cursor:pointer;transition:box-shadow .2s,transform .2s}
 .product:hover{box-shadow:var(--sh-md);transform:translateY(-2px)}
-.prod-thumb{aspect-ratio:3/2;background:var(--surface);overflow:hidden;border-bottom:1px solid var(--border)}
+.prod-thumb{position:relative;aspect-ratio:3/2;background:var(--surface);overflow:hidden;border-bottom:1px solid var(--border)}
 .prod-thumb img{display:block;width:100%;height:100%;object-fit:cover}
+.prod-promo-pill{position:absolute;top:8px;left:8px;background:var(--danger);color:#fff;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;box-shadow:var(--sh-sm)}
 .prod-body{padding:12px;display:flex;flex-direction:column;gap:6px;flex:1}
 .prod-meta{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
 .product .brand{font-size:12px;font-weight:600;color:var(--muted)}
 .product h4{font-size:16px;line-height:1.25;margin:0}
 .prod-title-btn{background:none;border:0;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
 .prod-title-btn:hover{color:var(--primary)}
-.prod-price-row{display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.prod-price-row{display:flex;align-items:flex-end;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.prod-price-wrap{display:flex;flex-direction:column;gap:1px}
+.prod-price-old{font-size:12px;color:var(--muted);text-decoration:line-through;line-height:1.2}
 .prod-price{font-size:15px;font-weight:700;color:var(--primary-dark);margin:0}
+.prod-price.is-promo{color:var(--danger)}
 .prod-stock{font-size:12px;font-weight:600;color:var(--success);margin:0}
 .prod-spec{font-size:13px;color:var(--text);margin:0;line-height:1.35}
 .product p.prod-desc{font-size:13px;color:var(--muted);margin:0}
@@ -157,6 +161,15 @@ textarea{resize:vertical}
 .footer-links,.footer-info{list-style:none;padding:0;margin:0;display:grid;gap:6px;font-size:14px;color:rgba(255,255,255,.9)}
 .footer-links a{color:#fff;text-decoration:none;font-weight:500;display:inline-block;padding:2px 0}
 .footer-links a:hover{text-decoration:underline}
+.payment-logos{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
+.payment-logos-about{margin:0 0 20px}
+.pay-pill{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:5px 10px;background:#fff;border:1px solid rgba(255,255,255,.45);border-radius:var(--r-sm);box-shadow:var(--sh-sm)}
+.pay-pill img{display:block;width:auto;height:18px;object-fit:contain}
+.pay-pill img.pay-visa{height:12px}
+.pay-pill img.pay-kredivo{height:22px}
+.pay-pill img.pay-siplah{height:19px}
+.pay-tag{font-size:11px;font-weight:700;letter-spacing:.02em;color:var(--muted);padding-right:2px}
+.pay-sep{width:1px;height:16px;background:var(--border)}
 .footer-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;padding-top:18px;font-size:14px;color:rgba(255,255,255,.9)}
 .footer-bottom p{margin:0}
 .footer-credit a{color:#fff;font-weight:600;text-decoration:underline;text-underline-offset:3px}
@@ -190,8 +203,12 @@ textarea{resize:vertical}
 .modal-info h3{margin:0 0 10px;font-size:20px}
 .modal-prices{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:12px}
 .price-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-sm);padding:8px 10px}
-.price-box span{display:block;font-size:12px;color:var(--muted)}
+.price-box.is-promo{background:#FEF2F2;border-color:#FECACA}
+.price-box span{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px;color:var(--muted)}
+.promo-chip{font-style:normal;font-size:11px;font-weight:700;color:#fff;background:var(--danger);padding:1px 6px;border-radius:999px}
+.price-old{display:block;font-size:12px;color:var(--muted);text-decoration:line-through;margin-top:2px}
 .price-box strong{display:block;font-size:16px;color:var(--primary-dark)}
+.price-box.is-promo strong{color:var(--danger)}
 .modal-desc{margin:0 0 10px;font-size:14px;color:var(--muted)}
 .modal-spec-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-sm);padding:10px 12px;margin-bottom:12px}
 .modal-spec-title{margin:0 0 6px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--primary-dark)}

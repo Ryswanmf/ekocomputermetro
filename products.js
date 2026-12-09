@@ -112,7 +112,22 @@
     "img/prod-absensi.webp": ["img/prod-absensi.webp", "img/prod-jaringan.webp", "img/prod-cctv-dome.webp", "img/prod-jaringan-2.webp"],
     "img/prod-cctv.webp": ["img/prod-cctv.webp", "img/prod-cctv-dome.webp", "img/prod-cctv-bullet.webp", "img/prod-jaringan.webp"]
   };
+  /* Data promo contoh (seed/dummy): hapus atau ubah nominal sesuai promo aktif di cabang */
+  var PROMO_SEED = {
+    "Laptop Asus": { baru: 4999000, second: 2990000 },
+    "Laptop Lenovo": { baru: 5299000 },
+    "Laptop Kerja & Kuliah": { baru: 4899000 },
+    "PC Kantor Rakitan": { baru: 3950000 },
+    "PC Gaming Rakitan": { baru: 7450000 },
+    "Printer Epson": { baru: 2199000 },
+    "Monitor IPS 24 Inch": { baru: 1499000 },
+    "Paket CCTV + DVR / NVR": { baru: 2199000 }
+  };
+
   PRODUCTS.forEach(function (p) {
+    var promo = PROMO_SEED[p.name] || {};
+    p.promoPrice = promo.baru && promo.baru < p.price ? promo.baru : 0;
+    p.promoPriceSecond = p.priceSecond > 0 && promo.second && promo.second < p.priceSecond ? promo.second : 0;
     p.images = GALLERIES[p.img] || [p.img, p.img, p.img, p.img];
   });
 
